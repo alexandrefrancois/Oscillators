@@ -40,5 +40,5 @@ public protocol TrackingResonatorProtocol {
     func update(samples: [Float], maxPower: Float)
     
     /// This function performs an update of the resonator amplitude from a buffer of samples
-    func update(frameData: UnsafeMutablePointer<Float>, frameLength: Int, sampleStride: Int, maxPower: Float)
+    func update(frameData: UnsafeMutablePointer<Float>, frameLength: UInt32, sampleStride: Int, maxPower: Float)
 }

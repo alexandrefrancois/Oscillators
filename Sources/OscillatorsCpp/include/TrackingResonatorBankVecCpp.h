@@ -46,6 +46,6 @@ NS_SWIFT_NAME(update(sample:));
 NS_SWIFT_NAME(update(frameData:frameLength:sampleStride:));
 - (void)update:(float*)frame frameLength:(int)frameLength sampleStride:(int)sampleStride powers:(float*)powers amplitudes:(float*)amplitudes
 NS_SWIFT_NAME(update(frameData:frameLength:sampleStride:powers:amplitudes:));
-- (void)setTimeConstant:(float)tau sampleRate:(float)sampleRate;
+- (void)setTimeConstant:(float)tau frameLength:(int)frameLength sampleStride:(int)sampleStride sampleRate:(float)sampleRate;
 @end
 

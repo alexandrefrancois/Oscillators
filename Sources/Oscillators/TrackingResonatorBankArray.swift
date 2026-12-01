@@ -95,7 +95,8 @@ public class TrackingResonatorBankArray {
             resonators.append(TrackingResonator(naturalFrequency: frequency, sampleRate: sampleRate, alpha: alpha, trackingRule: trackingRule, thresholdDB: thresholdDB))
         }
     }
-        
+    
+    // WARNING: sigma must be set with frameLength=1
     public func update(sample: Float) {
         // 1. Snapshot the current atomic power (Load bits -> Float)
         let currentAccPower = Float(bitPattern: _accPowerBits.load(ordering: .relaxed))
@@ -121,7 +122,7 @@ public class TrackingResonatorBankArray {
     }
     
     /// Sequentially update all resonators
-    public func update(frameData: UnsafeMutablePointer<Float>, frameLength: Int, sampleStride: Int) {
+    public func update(frameData: UnsafeMutablePointer<Float>, frameLength: UInt32, sampleStride: Int) {
         // 1. Snapshot the current atomic power (Load bits -> Float)
         let currentAccPower = Float(bitPattern: _accPowerBits.load(ordering: .relaxed))
         
@@ -151,7 +152,7 @@ public class TrackingResonatorBankArray {
     }
     
     /// Concurrently update all resonators
-    public func updateConcurrent(frameData: UnsafeMutablePointer<Float>, frameLength: Int, sampleStride: Int) {
+    public func updateConcurrent(frameData: UnsafeMutablePointer<Float>, frameLength: UInt32, sampleStride: Int) {
         let numResonators = resonators.count
         guard numResonators > 0 else { return }
 
@@ -186,8 +187,8 @@ public class TrackingResonatorBankArray {
         _accPowerBits.store(nextAccPower.bitPattern, ordering: .relaxed)
     }
     
-    public func setTimeConstant(_ tau: Float = 1.0, frameLength: Int, sampleStride: Int, sampleRate: Float) {
-        let frameDuration =  Float(frameLength / sampleStride) / sampleRate
+    public func setTimeConstant(_ tau: Float = 1.0, frameLength: UInt32, sampleStride: Int, sampleRate: Float) {
+        let frameDuration =  Float(frameLength) / Float(sampleStride) / sampleRate
         sigma = Float(1.0) - exp(-frameDuration / tau)
     }
 }

@@ -175,9 +175,10 @@ public class TrackingResonator : ResonatorBase, TrackingResonatorProtocol {
         stabilize()
     }
 
-    public func update(frameData: UnsafeMutablePointer<Float>, frameLength: Int, sampleStride: Int, maxPower: Float = 0.25) {
+    public func update(frameData: UnsafeMutablePointer<Float>, frameLength: UInt32, sampleStride: Int, maxPower: Float = 0.25) {
         trackingPowerThreshold = maxPower * trackingPowerThresholdRatio
-        for sampleIndex in stride(from: 0, to: sampleStride * frameLength, by: sampleStride) {
+        trackingPowerThreshold = max(minPowerThreshold, trackingPowerThreshold)
+        for sampleIndex in stride(from: 0, to: sampleStride * Int(frameLength), by: sampleStride) {
             updateWithSample(frameData[sampleIndex])
         }
         stabilize()

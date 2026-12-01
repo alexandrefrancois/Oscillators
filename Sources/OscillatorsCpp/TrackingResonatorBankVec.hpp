@@ -114,7 +114,7 @@ public:
     
     void stabilize();
     
-    void setTimeConstant(float tau, float sampleRate);
+    void setTimeConstant(float tau, size_t frameLength, size_t sampleStride, float sampleRate);
     void setPowerThresholdDB(float thresholdDB);
 
     static void thresholdAndMerge(const float* powers,

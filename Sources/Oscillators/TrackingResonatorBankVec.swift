@@ -455,8 +455,8 @@ public class TrackingResonatorBankVec {
     
     /// Process a frame of samples.
     /// Apply stabilization (norm correction) at the end
-    public func update(frameData: UnsafeMutablePointer<Float>, frameLength: Int, sampleStride: Int) {
-        for sampleIndex in stride(from: 0, to: sampleStride * frameLength, by: sampleStride) {
+    public func update(frameData: UnsafeMutablePointer<Float>, frameLength: UInt32, sampleStride: Int) {
+        for sampleIndex in stride(from: 0, to: sampleStride * Int(frameLength), by: sampleStride) {
             update(sample: frameData[sampleIndex])
         }
         stabilize() // this is overkill but necessary
@@ -491,9 +491,9 @@ public class TrackingResonatorBankVec {
         _ = wPtr.initialize(from: nwPtr)
     }
     
-    public func setTimeConstant(_ tau: Float = 1.0, sampleRate: Float) {
-        let sampleDuration =  1.0 / sampleRate
-        sigma = Float(1.0) - exp(-sampleDuration / tau)
+    public func setTimeConstant(_ tau: Float = 1.0, frameLength: UInt32, sampleStride: Int, sampleRate: Float) {
+        let frameDuration =  Float(frameLength) / Float(sampleStride) / sampleRate
+        sigma = Float(1.0) - exp(-frameDuration / tau)
     }
     
     // Single pass all in one

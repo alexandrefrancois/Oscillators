@@ -104,8 +104,8 @@ using namespace oscillators_cpp;
     self.resonatorBank->update(frame, frameLength, sampleStride, powers, amplitudes);
 }
 
-- (void)setTimeConstant:(float)tau sampleRate:(float)sampleRate {
-    self.resonatorBank->setTimeConstant(tau, sampleRate);
+- (void)setTimeConstant:(float)tau frameLength:(int)frameLength sampleStride:(int)sampleStride sampleRate:(float)sampleRate {
+    self.resonatorBank->setTimeConstant(tau, frameLength, sampleStride, sampleRate);
 }
 
 - (void)setPowerThresholdDB:(float)thresholdDB {

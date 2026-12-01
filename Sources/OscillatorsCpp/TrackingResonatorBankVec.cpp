@@ -470,8 +470,8 @@ void TrackingResonatorBankVec::stabilize() {
 }
 
 
-void TrackingResonatorBankVec::setTimeConstant(float tau, float sampleRate) {
-    float frameDuration =  1.0f / sampleRate;
+void TrackingResonatorBankVec::setTimeConstant(float tau, size_t frameLength, size_t sampleStride, float sampleRate) {
+    float frameDuration =  float(frameLength / sampleStride) / sampleRate;
     m_sigma = 1.0f - exp(-frameDuration / tau);
     m_omSigma = 1.0f - m_sigma;
 }

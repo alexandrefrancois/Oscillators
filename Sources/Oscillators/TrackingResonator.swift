@@ -26,7 +26,7 @@ import Foundation
 import Accelerate
 
 fileprivate let twoPi = Float.pi * 2.0
-fileprivate let minPowerThreshold = Float(1e-12)
+fileprivate let minPowerThreshold = Float(1e-8)
 fileprivate let minimumResidualMagnitudeSquared = Float(1e-20)
 
 public enum TrackingRule: Equatable, CaseIterable, CustomStringConvertible {
@@ -136,6 +136,7 @@ public class TrackingResonator : ResonatorBase, TrackingResonatorProtocol {
         let inverseResidualMagnitude = 1.0 / sqrt(residualMagnitudeSquared)
         rotateW(c: omGamma + gamma * dpc * inverseResidualMagnitude,
                 s: -gamma * dps * inverseResidualMagnitude)
+        normalizeW()
     }
 
     /// Normalized residual quadrature is a signed local adaptation signal
@@ -148,6 +149,7 @@ public class TrackingResonator : ResonatorBase, TrackingResonatorProtocol {
         let inverseResidualMagnitude = 1.0 / sqrt(residualMagnitudeSquared)
         rotateW(c: 1.0,
                 s: -gamma * dps * inverseResidualMagnitude)
+        normalizeW()
     }
 
     override func updateWithSample(_ sample: Float) {
@@ -162,13 +164,14 @@ public class TrackingResonator : ResonatorBase, TrackingResonatorProtocol {
         
     public func update(sample: Float, maxPower: Float = 0.25) {
         trackingPowerThreshold = maxPower * trackingPowerThresholdRatio
-//        trackingPowerThreshold = max(minPowerThreshold, trackingPowerThreshold)
+        trackingPowerThreshold = max(minPowerThreshold, trackingPowerThreshold)
         updateWithSample(sample)
         stabilize()
     }
     
     public func update(samples: [Float], maxPower: Float = 0.25) {
         trackingPowerThreshold = maxPower * trackingPowerThresholdRatio
+        trackingPowerThreshold = max(minPowerThreshold, trackingPowerThreshold)
         for sample in samples {
             updateWithSample(sample)
         }

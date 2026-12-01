@@ -25,6 +25,9 @@ SOFTWARE.
 import Foundation
 import Atomics
 
+fileprivate let minAccPower = Float(1.0e-10)
+fileprivate let maxAccPower = Float(0.25)
+
 /// An array of independent tracking resonator instances
 public class TrackingResonatorBankArray {
     public static func gammasHeuristic(frequencies: [Float], sampleRate: Float, k: Float = 1, n: Float = 1) -> [Float] {
@@ -145,7 +148,7 @@ public class TrackingResonatorBankArray {
         }
         
         // 3. Calculate the new accumulated power
-        let nextAccPower = (omSigma * currentAccPower) + (sigma * maxPower)
+        let nextAccPower = max(minAccPower, min(maxAccPower, (omSigma * currentAccPower) + (sigma * maxPower)))
         
         // 4. Update the atomic storage (Float -> Store bits)
         _accPowerBits.store(nextAccPower.bitPattern, ordering: .relaxed)
@@ -181,7 +184,7 @@ public class TrackingResonatorBankArray {
         }
 
         let globalMaxPower = localMaxes.max() ?? 0.0
-        let nextAccPower = omSigma * currentAccPower + sigma * globalMaxPower
+        let nextAccPower = max(minAccPower, min(maxAccPower, omSigma * currentAccPower + sigma * globalMaxPower))
         
         // 4. Convert Float back to bits and store
         _accPowerBits.store(nextAccPower.bitPattern, ordering: .relaxed)

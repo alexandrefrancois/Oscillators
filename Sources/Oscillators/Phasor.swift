@@ -70,11 +70,11 @@ open class Phasor : PhasorProtocol {
     // Phasor variables
     // Phasor: Z = Zc + i Zs
     // Multiplier: W = Wc + i Ws
-    internal var Zc : Float = 1.0
-    internal var Zs : Float = 0.0
-    internal var Wc : Float = 0.0
-    internal var Ws : Float = 0.0
-    internal var Wcps : Float = 0.0 // pre-computed Oc + Os
+    internal private(set) var Zc : Float = 1.0
+    internal private(set) var Zs : Float = 0.0
+    internal private(set) var Wc : Float = 0.0
+    internal private(set) var Ws : Float = 0.0
+    internal private(set) var Wcps : Float = 0.0 // pre-computed Wc + Ws
 
     private var stabilizeCounter: Int = 0
     

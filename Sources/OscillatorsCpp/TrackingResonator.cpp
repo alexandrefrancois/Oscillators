@@ -29,7 +29,7 @@ SOFTWARE.
 
 using namespace oscillators_cpp;
 
-constexpr float minPowerThreshold = 1e-12;
+constexpr float minPowerThreshold = 1e-8;
 
 TrackingResonator::TrackingResonator(float naturalFrequency, float sampleRate, float alpha, float beta, float gamma, TrackingRule trackingRule, float thresholdDB)
     : ResonatorBase(naturalFrequency, sampleRate, alpha, beta, gamma),
@@ -75,9 +75,7 @@ void TrackingResonator::updateTracking() {
             applyTangentCorrectionTracking();
             break;
         }
-
-        // is this really necessary?
-//        normalizeW();
+        normalizeW();
     } else {
         restoreNaturalW();
     }
@@ -130,14 +128,14 @@ void TrackingResonator::updateWithSample(float sample) {
 
 void TrackingResonator::update(float sample, float maxPower) {
     m_trackingPowerThreshold = maxPower * m_trackingPowerThresholdRatio;
-//    m_trackingPowerThreshold = fmax(minPowerThreshold, m_trackingPowerThreshold);
+    m_trackingPowerThreshold = fmax(minPowerThreshold, m_trackingPowerThreshold);
     updateWithSample(sample);
     stabilize();
 }
 
 void TrackingResonator::update(const std::vector<float> &samples, float maxPower) {
     m_trackingPowerThreshold = maxPower * m_trackingPowerThresholdRatio;
-//    m_trackingPowerThreshold = fmax(minPowerThreshold, m_trackingPowerThreshold);
+    m_trackingPowerThreshold = fmax(minPowerThreshold, m_trackingPowerThreshold);
     for (float sample : samples) {
         updateWithSample(sample);
     }
@@ -146,7 +144,7 @@ void TrackingResonator::update(const std::vector<float> &samples, float maxPower
 
 void TrackingResonator::update(const float *frameData, size_t frameLength, size_t sampleStride, float maxPower) {
     m_trackingPowerThreshold = maxPower * m_trackingPowerThresholdRatio;
-//    m_trackingPowerThreshold = fmax(minPowerThreshold, m_trackingPowerThreshold);
+    m_trackingPowerThreshold = fmax(minPowerThreshold, m_trackingPowerThreshold);
     const size_t sampleSpan = frameSampleSpan(frameLength, sampleStride);
     for (size_t sampleIndex = 0; sampleIndex < sampleSpan; sampleIndex += sampleStride) {
         updateWithSample(frameData[sampleIndex]);

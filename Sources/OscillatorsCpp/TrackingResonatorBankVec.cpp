@@ -35,7 +35,9 @@ constexpr float zero = 0.0f;
 constexpr float one = 1.0f;
 constexpr float minusOne = -1.0f;
 
-constexpr float minPowerThreshold = 1e-12;
+constexpr float minPowerThreshold = 1e-8;
+constexpr float minAccPower = 1.0e-10;
+constexpr float maxAccPower = 0.25;
 
 TrackingResonatorBankVec::TrackingResonatorBankVec(size_t numResonators, const std::vector<float> &frequencies, float sampleRate, const std::vector<float> &alphas, const std::vector<float> &betas, const std::vector<float> &gammas, TrackingRule trackingRule, float thresholdDB)
 : TrackingResonatorBankVec(numResonators, frequencies.data(), sampleRate, alphas.data(), betas.data(), gammas.data(), trackingRule, thresholdDB) {
@@ -237,7 +239,7 @@ void TrackingResonatorBankVec::update(const float sample) {
     vDSP_maxv(m_powers.data(), 1,
               &maxPower,
               m_numResonators);
-    m_accPower = (m_omSigma * m_accPower) + (m_sigma * maxPower);
+    m_accPower = fmax(minAccPower, fmin(maxAccPower, (m_omSigma * m_accPower) + (m_sigma * maxPower)));    
     
     // Update phase derivatives
     // actually compute the opposite so that we can just add later
@@ -252,8 +254,8 @@ void TrackingResonatorBankVec::update(const float sample) {
     // Save previous smoothed value
     memcpy(m_rrm.data(), m_rr.data(), m_twoNumResonators * sizeof(float));
     
-    const float trackFrequencyPowerThreshold = m_accPower * m_trackingPowerThresholdRatio;
-//    const float trackFrequencyPowerThreshold = fmax(minPowerThreshold, m_accPower * m_trackingPowerThresholdRatio);
+//    const float trackFrequencyPowerThreshold = m_accPower * m_trackingPowerThresholdRatio;
+    const float trackFrequencyPowerThreshold = fmax(minPowerThreshold, m_accPower * m_trackingPowerThresholdRatio);
 
     DSPSplitComplex nW = {m_nw.data(), m_nw.data() + m_numResonators};
     DSPSplitComplex W = {m_w.data(), m_w.data() + m_numResonators};

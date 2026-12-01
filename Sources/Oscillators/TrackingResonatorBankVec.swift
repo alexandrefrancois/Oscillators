@@ -27,8 +27,9 @@ import Accelerate
 import simd
 
 fileprivate let twoPi = Float.pi * 2.0
-fileprivate let minPowerThreshold = Float(1e-6)
-fileprivate let minimumResidualMagnitudeSquared = Float(1e-20)
+fileprivate let minPowerThreshold = Float(1e-8)
+fileprivate let minAccPower = Float(1.0e-10)
+fileprivate let maxAccPower = Float(0.25)
 fileprivate let clipRange = Float(1.0e-20)...Float(1.0)
 
 /// A bank of independent tracking resonators implemented as a single array, computations use the Accelerate framework with manual memory management (unsafe pointers)
@@ -284,7 +285,7 @@ public class TrackingResonatorBankVec {
         vDSP_maxv(powersPtr.baseAddress!, 1,
                   &maxPower,
                   vDSP_Length(numResonators))
-        accPower = (omSigma * accPower) + (sigma * maxPower)
+        accPower = max(minAccPower, min(maxAccPower, (omSigma * accPower) + (sigma * maxPower)))
 
         // Update phase derivatives
         // actually compute the opposite so that we can justs add later
@@ -297,8 +298,8 @@ public class TrackingResonatorBankVec {
         // Save previous smoothed value
         _ = rrmPtr.initialize(from: rrPtr)
         
-//        let trackingPowerThreshold = max(minPowerThreshold, accPower * trackingPowerThresholdRatio)
-        let trackingPowerThreshold = accPower * trackingPowerThresholdRatio
+        let trackingPowerThreshold = max(minPowerThreshold, accPower * trackingPowerThresholdRatio)
+//        let trackingPowerThreshold = accPower * trackingPowerThresholdRatio
 
         switch trackingRule {
         case .ewma: // update via omegas
@@ -342,14 +343,6 @@ public class TrackingResonatorBankVec {
             
         case .normalizedChord:
             
-//            let residualMagnitudeSquared = dpc * dpc + dps * dps
-//            guard residualMagnitudeSquared > minimumResidualMagnitudeSquared,
-//                  residualMagnitudeSquared.isFinite
-//            else { return }
-//            let inverseResidualMagnitude = 1.0 / sqrt(residualMagnitudeSquared)
-//            rotateW(c: omGamma + gamma * dpc * inverseResidualMagnitude,
-//                    s: -gamma * dps * inverseResidualMagnitude)
-
             // inverse magnitude of D
             vDSP.squareMagnitudes(D, result: &smPtr)
             // Prevent division by 0
@@ -397,14 +390,6 @@ public class TrackingResonatorBankVec {
             
         case .tangent:
             
-//            let residualMagnitudeSquared = dpc * dpc + dps * dps
-//            guard residualMagnitudeSquared > minimumResidualMagnitudeSquared,
-//                  residualMagnitudeSquared.isFinite
-//            else { return }
-//            let inverseResidualMagnitude = 1.0 / sqrt(residualMagnitudeSquared)
-//            rotateW(c: 1.0,
-//                    s: -gamma * dps * inverseResidualMagnitude)
-
             // inverse magnitude of D
             vDSP.squareMagnitudes(D, result: &smPtr)
             // Prevent division by 0
